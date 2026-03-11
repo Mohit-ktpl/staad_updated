@@ -1,10 +1,33 @@
 import { useLocation } from "react-router-dom";
+import { useSignUp } from "@clerk/clerk-react";
+import { useState, useEffect } from "react";
 
 export default function VerifyEmail() {
   const location = useLocation();
+  const { signUp, isLoaded } = useSignUp();
   const params = new URLSearchParams(location.search);
   const email = params.get("email");
+  const [cooldown, setCooldown] = useState(0);
 
+  const resendSignUpLink = async () => {
+    if (!isLoaded || cooldown > 0) return;
+
+    await signUp.prepareEmailAddressVerification({
+      strategy: "email_link",
+      redirectUrl: "http://localhost:5173/project",
+    });
+
+    setCooldown(30);
+  };
+
+  useEffect(() => {
+    if (cooldown === 0) return;
+    const timer = setInterval(() => {
+      setCooldown((c) => c - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [cooldown]);
   const openGmailSmart = () => {
     const userAgent = navigator.userAgent.toLowerCase();
 
@@ -71,7 +94,7 @@ export default function VerifyEmail() {
           onClick={() => {
             openGmailSmart();
           }}
-          className="mt-8 bg-white text-black w-64 h-12 rounded-xl shadow flex items-center justify-center gap-2 hover:bg-gray-200 transition"
+          className="mt-8 border bg-black text-white w-64 h-12 rounded-xl shadow flex items-center justify-center gap-2 hover:bg-gray-200 transition"
         >
           <img src="/google-logo.svg" className="w-5 h-5" alt="Google Icon" />
           <span className=" text-white">Open Gmail</span>
@@ -81,14 +104,23 @@ export default function VerifyEmail() {
         <div className="mt-6 text-center text-gray-300 text-sm">
           <p>
             No email in your inbox or spam folder?{" "}
-            <a href="#" className="text-blue-400 hover:underline">
-              Let’s resend it.
-            </a>
+            <span
+              onClick={cooldown === 0 ? resendSignUpLink : undefined}
+              className={`${
+                cooldown === 0
+                  ? "text-blue-400 hover:underline cursor-pointer"
+                  : "text-gray-500"
+              }`}
+            >
+              {cooldown === 0
+                ? "Let’s resend it."
+                : `Resend available in ${cooldown}s`}
+            </span>
           </p>
 
           <p className="mt-2">
             Wrong address?{" "}
-            <a href="#" className="text-blue-400 hover:underline">
+            <a href="/auth/sign-up" className="text-blue-400 hover:underline">
               Log out
             </a>{" "}
             to sign in with a different email.

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useSignUp } from "@clerk/clerk-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useSignUp, useAuth } from "@clerk/clerk-react";
 import {
   EmailValidate,
   PasswordValidate,
@@ -16,7 +16,9 @@ export default function SignUpPage() {
   const [isPassword, setIsPassword] = useState(false);
 
   const { isLoaded, signUp } = useSignUp();
+  const { isSignedIn } = useAuth();
   const [errors, setErrors] = useState({});
+  const navigate = useNavigate();
 
   // Handle input changes
   const handleChange = (e) => {
@@ -59,8 +61,6 @@ export default function SignUpPage() {
     if (!handleEmailValid() || !handlePasswordValid()) return;
     if (!isLoaded) return;
 
-    console.log("passing data to clerk", signUpData);
-
     // generate payload to create user on clerk
     const payload = {
       firstName: signUpData.fullname.split(" ")[0] || "",
@@ -74,11 +74,10 @@ export default function SignUpPage() {
     // email verification
 
     if (payload.emailAddress) {
-      const result = await signUp.prepareEmailAddressVerification({
+      await signUp.prepareEmailAddressVerification({
         strategy: "email_link",
-        redirectUrl: "http://localhost:5173/auth/verify-email",
+        redirectUrl: "http://localhost:5173/home",
       });
-      console.log("result from clerk", result);
     }
     window.location.href = `/auth/verify-email?email=${payload.emailAddress}`;
   };
@@ -89,7 +88,7 @@ export default function SignUpPage() {
       await signUp?.authenticateWithRedirect({
         strategy: "oauth_google",
         redirectUrl: "/auth/sso-callback",
-        redirectUrlComplete: "/project",
+        redirectUrlComplete: "/home",
       });
     } catch (err) {
       console.error(err);
@@ -97,6 +96,9 @@ export default function SignUpPage() {
   };
 
   if (!isLoaded) return null;
+  if (isSignedIn) {
+    navigate("/home");
+  }
 
   return (
     <div className="min-h-screen min-w-screen flex flex-col items-center justify-center px-4">

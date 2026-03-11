@@ -24,7 +24,7 @@ export default function SignInPage() {
   useEffect(() => {
     if (!isLoaded) return;
     if (isSignedIn) {
-      navigate("/project", { replace: true });
+      navigate("/home", { replace: true });
     }
   }, [isSignedIn, navigate]);
 
@@ -59,7 +59,7 @@ export default function SignInPage() {
       await signIn.authenticateWithRedirect({
         strategy: "oauth_google",
         redirectUrl: "/auth/sso-callback",
-        redirectUrlComplete: "/project",
+        redirectUrlComplete: "/home",
       });
     } catch (error) {
       console.error("Google sign-in failed", error);

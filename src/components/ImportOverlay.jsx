@@ -15,7 +15,7 @@ export default function ImportOverlay({ onClose, onFileSelected }) {
   const handleDrag = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
-  }, []); // ✅ No dependencies
+  }, []); //  No dependencies
 
   // 🚀 FIX: Wrap startSimulatedUpload in useCallback
   const startSimulatedUpload = useCallback(
